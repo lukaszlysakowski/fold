@@ -194,6 +194,31 @@
             background: var(--surface-hi);
         }
 
+        /* setting pickers are dropdowns */
+        select.ctrl-select {
+            appearance: none;
+            -webkit-appearance: none;
+            background: transparent;
+            border: none;
+            border-bottom: 1px dotted var(--dim, #3a372f);
+            padding: 1px 14px 1px 2px;
+            font-family: var(--font);
+            font-size: 10px;
+            color: var(--text);
+            text-align: right;
+            text-align-last: right;
+            cursor: pointer;
+            outline: none;
+            background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+            background-position: calc(100% - 6px) 55%, calc(100% - 2px) 55%;
+            background-size: 4px 4px, 4px 4px;
+            background-repeat: no-repeat;
+        }
+        select.ctrl-select:hover, select.ctrl-select:focus { color: var(--accent); border-bottom-color: var(--accent-lo); }
+        select.ctrl-select option { background: #1c1b18; color: #e8e2d6; }
+
+        div.ctrl { cursor: default; }
+
         /* ── STAGE ──────────────────────────────── */
 
         .stage {
@@ -260,7 +285,7 @@
     <main class="stage"><div id="canvas-container"></div></main>
 </div>
 <script src="p5.min.js"></script>
-<script src="index.js"></script>
+<script src="index.js?v=20261213d"></script>
 <script>
 // Plot button: sends buildSVG() to the AxiDraw plot service (~/claude/self-redaction/plotter).
 // Added only when the page is served from this computer; the hosted page is unchanged.
@@ -279,6 +304,26 @@
         s.src = 'http://localhost:8765/plot-button.js';
         s.onload = open;
         s.onerror = () => { s.remove(); alert('The plot service is not running.\nStart it with: python3 ~/claude/self-redaction/plotter/plot_server.py'); };
+        document.head.append(s);
+    };
+})();
+</script>
+<script>
+(function () {
+    const btn = document.createElement('button');
+    btn.className = 'act';
+    btn.id = 'btn-serial';
+    btn.textContent = 'Serial Plot';
+    const anchor = document.getElementById('btn-plot') || document.getElementById('btn-svg') || document.getElementById('svgBtn');
+    if (anchor) anchor.after(btn);
+    else document.body.append(btn);
+    const open = () => SerialPlot.open(buildSVG());
+    btn.onclick = () => {
+        if (window.SerialPlot) return open();
+        const s = document.createElement('script');
+        s.src = 'https://lukaszlysakowski.github.io/redaction-plotter/plotter-serial.js';
+        s.onload = open;
+        s.onerror = () => { s.remove(); btn.title = 'Failed to load serial plotter'; };
         document.head.append(s);
     };
 })();

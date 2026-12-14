@@ -250,13 +250,27 @@ function visibilityClip(seg) {
 
 // ─── controls ───
 
+// Each setting is a dropdown of its options. The static <button class="ctrl"> in the HTML is
+// replaced by a row holding the name and a <select> that takes over the value's id (valId).
 function cycleCtrl(btnId, valId, options, labels, uiKey) {
-    document.getElementById(btnId).onclick = () => {
-        let i = (options.indexOf(ui[uiKey]) + 1) % options.length;
-        ui[uiKey] = options[i];
-        document.getElementById(valId).textContent = labels ? labels[i] : String(options[i]);
+    const btn = document.getElementById(btnId);
+    const row = document.createElement('div');
+    row.className = btn.className;
+    row.id = btnId;
+    const name = btn.querySelector('.ctrl-name');
+    const sel = document.createElement('select');
+    sel.className = 'ctrl-val ctrl-select';
+    sel.id = valId;
+    sel.setAttribute('aria-label', name ? name.textContent : uiKey);
+    options.forEach((o, i) => sel.add(new Option(labels ? labels[i] : String(o), String(i))));
+    sel.value = String(options.indexOf(ui[uiKey]));
+    sel.addEventListener('change', () => {
+        ui[uiKey] = options[+sel.value];
         regenerate(false);
-    };
+    });
+    if (name) row.appendChild(name);
+    row.appendChild(sel);
+    btn.replaceWith(row);
 }
 
 const CONTROL_DEFS = [
@@ -275,7 +289,7 @@ function randomizeAll() {
     for (const [, valId, options, labels, uiKey] of CONTROL_DEFS) {
         const i = Math.floor(Math.random() * options.length);
         ui[uiKey] = options[i];
-        document.getElementById(valId).textContent = labels ? labels[i] : String(options[i]);
+        document.getElementById(valId).value = String(i);
     }
     regenerate(true);
 }
